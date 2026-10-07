@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useBaseStore } from '../store/baseStore';
 import { toast } from 'vue3-toastify';
 import 'vue3-toastify/dist/index.css';
-import { setRefreshAndAccessTokenCookie, userLogoutClearCookie } from '../components/BaseHelper';
+import { isValidAuthResponse, setRefreshAndAccessTokenCookie, userLogoutClearCookie } from '../components/BaseHelper';
 import { useSwalLoading } from '@/composables/useSwalLoading';
 
 definePageMeta({ layout: 'blank' });
@@ -12,15 +12,18 @@ const baseStore = useBaseStore();
 const userId = ref('');
 const passwd = ref('');
 const message = ref('');
+const submitting = ref(false);
 const { showLoading, hideLoading } = useSwalLoading();
 
 const loginBtnClick = async () => {
+  if (submitting.value) return;
   if (!userId.value.trim() || !passwd.value.trim()) {
     toast.warn('請輸入帳戶與密碼!');
     return;
   }
 
   showLoading();
+  submitting.value = true;
 
   message.value = '';
 
@@ -33,15 +36,14 @@ const loginBtnClick = async () => {
       }
     });
 
-    hideLoading();
-
-    if (responseJson) {
+    if (isValidAuthResponse(responseJson)) {
       baseStore.setUserData(responseJson);
       setRefreshAndAccessTokenCookie(responseJson.refreshToken, responseJson.accessToken);
       navigateTo('/');
     } else {
       baseStore.clearUserData();
       userLogoutClearCookie();
+      message.value = 'Login failed. Please check your account and password.';
     }
   } catch (error: any) {
     userLogoutClearCookie();
@@ -49,6 +51,8 @@ const loginBtnClick = async () => {
     message.value = error.response?._data?.message || 'Login failed';
     userId.value = '';
     passwd.value = '';
+  } finally {
+    submitting.value = false;
     hideLoading();
   }
 };
