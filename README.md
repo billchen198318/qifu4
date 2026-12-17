@@ -9,8 +9,8 @@
 
 本專案已根據功能與層次拆分為多份詳細手冊，請點擊連結查看詳細內容：
 
-*   [**後端開發手冊 (Backend Guide)**](./README-backend.md): 包含 Spring Boot 4.0.6 架構、MyBatis 配置、JWT/Cookie 安全性機制及 API 規範。
-*   [**前端開發手冊 (Frontend Guide)**](./README-frontend.md): 包含 Nuxt 3 專案結構、Pinia 狀態管理、Axios 自動續期攔截器及權限控制。
+*   [**後端開發手冊 (Backend Guide)**](./README-backend.md): 包含 Spring Boot 4.1.0 架構、MyBatis 配置、JWT/Cookie 安全性機制及 API 規範。
+*   [**前端開發手冊 (Frontend Guide)**](./README-frontend.md): 包含 Nuxt 3 專案結構、Pinia 狀態管理、`useApi` 的 401 續期與重試及權限控制。
 *   [**K3s 部署手冊 (K3s Deployment Keepalived-VIP)**](./README-k3s.md): 包含 K3s HA 集群建立、Keepalived VIP 配置、Traefik Ingress 路由及私有倉庫設定。
 *   [**K3s 部署手冊 (K3s Deployment Kube-VIP 推薦)**](./README-k3s-kube-vip.md): 使用 kube-vip 內嵌管理 VIP，安裝更簡單、與 K8s 整合度更高。
 *   [**MQTT Broker 整合說明 (MQTT Broker Integration)**](./README-mqtt.md): 包含內嵌式 Moquette Broker 配置、RocksDB 持久化及帳密驗證機制。
@@ -21,12 +21,12 @@
 
 ### 1. 數據庫匯入 (MariaDB Import)
 
-<br>mariadb import
-```bash
-mysql> create database qifu4;
+從專案根目錄執行 `mysql -u root -p`，登入 MariaDB 後依序執行下列指令。請使用空白資料庫，匯入腳本會重建資料表。
 
-cd backend/doc
-mysql qifu4 -u root -p < qifu4.sql
+```sql
+CREATE DATABASE qifu4;
+USE qifu4;
+SOURCE backend/doc/qifu4.sql
 ```
 
 <br>database connection config file modify , `backend/app/src/main/resources/db1-config.properties`
@@ -83,17 +83,19 @@ key. Otherwise, application startup will fail while binding
 `db1.datasource.password`.
 
 ### 2. 後端開發環境
-請使用 Eclipse 或 IntelliJ IDEA 匯入 `backend/app`、`backend/base` 與 `backend/core` 模組。
-*   **JDK 版本**: 17+
+使用 Eclipse 或 IntelliJ IDEA 匯入 `backend/pom.xml`，載入 `base`、`core`、`app` 三個模組。設定資料庫後，執行 `app` 模組的 `org.qifu.Application`，預設連接埠為 `8088`。
+*   **JDK 版本**: 21
 *   **核心配置**: 詳見 [後端開發手冊](./README-backend.md)。
 
 ### 3. 前端開發環境
+從專案根目錄執行以下指令，開啟 `http://127.0.0.1:8077`。
+
 ```bash
 cd frontend-v-nx
 npm install
 npm run dev
 ```
-*   **Node.js 版本**: 18+
+*   **Node.js 版本**: `^20.19.0 || >=22.12.0`（依 `package-lock.json` 中 Nuxt 的 `engines.node`）
 *   **詳細說明**: 詳見 [前端開發手冊](./README-frontend.md)。
 *   **登入測試帳號密碼**: admin / admin99。
 
@@ -103,4 +105,3 @@ npm run dev
 本專案提供基於 K3s 高可用架構的部署參考（包含 VIP `192.168.10.200`、Traefik Ingress 等範例），詳情請參閱相關手冊：
 *   [**K3s + kube-vip 部署範例 (推薦)**](./README-k3s-kube-vip.md)
 *   [**K3s + Keepalived 部署範例**](./README-k3s.md)
-

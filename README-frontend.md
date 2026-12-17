@@ -4,23 +4,23 @@
 
 ## 1. 架構概述 (Architecture Overview)
 
-前端基於 **Nuxt 3** 框架構建，設定為 **SPA 模式** (ssr: false)，並全面採用 **TypeScript** 與 **Composition API (`<script setup>`)** 進行開發。
+前端基於 **Nuxt 3** 框架構建，設定為 **SPA 模式** (ssr: false)，主要使用 **TypeScript** 與 **Composition API (`<script setup>`)** 進行開發。
 
 ### 主要技術
 *   **Framework**: Nuxt 3 (Vue 3 + Vite)。
-*   **Language**: TypeScript (嚴格型別定義)。
+*   **Language**: TypeScript。
 *   **State Management**: Pinia (使用 `baseStore` 並定義 Interface 確保型別安全)。
 *   **Styling**: Bootstrap 5 (透過 `useBootstrap.client.ts` 插件載入) 與 Bootstrap Icons。
-*   **HTTP Client**: 統一使用自定義的 `useApi` Composable (基於 Nuxt `ohmyfetch` / `$fetch`)。
+*   **HTTP Client**: `composables/useApi.ts` 封裝 Nuxt `$fetch`。
 
 ## 2. 身份驗證與安全性 (Auth & Security)
 
-系統與後端配合，採用高度安全的 HttpOnly Cookie 方案。
+後端以 HttpOnly、Secure Cookie 傳送實際 Token。`components/BaseHelper.ts` 另寫入 `QIFU4VNX__uat_flag` 與 `QIFU4VNX__urt_flag`，值為 `Y`，供前端判斷是否嘗試還原登入狀態。
 
 ### 路由中間件 (`middleware/auth.ts`)
 *   **具名中間件**: 頁面透過 `definePageMeta({ middleware: ['auth'] })` 引用。
-*   **自動續期**: 如果 Store 為空但存在 Token，會自動呼叫 `/auth/validLogined` 還原狀態。
-*   **選單加載**: 登入成功後自動抓取 `menuList` 與 `progList`，確保 UI 同步。
+*   **還原登入狀態**：除 `/login` 外，缺少任一旗標就導向登入頁。兩個旗標都存在且 Store 尚無登入資料時，呼叫 `/auth/validLogined`。驗證失敗會清除旗標和使用者資料並返回登入頁。
+*   **載入選單**：已登入且 `menuList` 為空時，呼叫 `/menu/getMemuItemAndProgList`，將回應的 `menuList` 和 `programList` 分別存入 Store 的 `menuList` 和 `progList`。
 *   **權限校驗**: 透過 `checkHasPermission` 檢查使用者路徑權限。
 
 ### CSRF 防護
@@ -28,9 +28,9 @@
 *   在 `useApi` 中已封裝自動在 Header 帶入 `X-XSRF-TOKEN`。
 
 ### API 呼叫與攔截 (`composables/useApi.ts`)
-*   **統一入口**: 取代分散的 `fetch`, `axios` 或 `useFetch`。
-*   **全域攔截**: 內建 401 (自動重新登入)、400、404、500 等錯誤代碼的 `Swal` 提示。
-*   **型別支援**: 支援傳入泛型以獲得完整的 Response 型別提示。
+*   **續期與重試**：一般 API 回傳 401 時，`useApi` 呼叫 `/auth/refreshNewToken`。同時遇到 401 的請求會等待同一次刷新，成功後各自重試一次。刷新失敗會清除旗標並導向 `/login`。
+*   **例外**：登入頁及 `/auth/signin`、`/auth/logout`、`/auth/validLogined`、`/auth/refreshNewToken` 不觸發自動續期。
+*   **錯誤處理**：400、404、500 等錯誤會在瀏覽器以 `alert` 提示並拋出錯誤。
 
 ## 3. 目錄結構 (Directory Structure)
 
@@ -46,11 +46,13 @@
 ## 4. 開發規範 (Development Guide)
 
 ### 環境變數
-編輯 `.env` 檔案配置：
+以下指令及路徑以 `frontend-v-nx/` 為基準。`.env` 的本機設定如下。
 ```text
-VITE_API_URL=https://your-api-domain/api
+VITE_API_URL=http://127.0.0.1:8088/api
 VITE_CK_HEAD_NAME=QIFU4VNX
 ```
+
+後端 Token 和前端旗標都設有 `Secure`。若用 HTTP 開發時瀏覽器未保存或送出 Cookie，請檢查瀏覽器的 Cookie 封鎖原因，並改用 HTTPS 同時提供前端與 API。
 
 ### 常用指令
 ```bash
@@ -67,11 +69,8 @@ npm run build
 ### 呼叫 API 範例 (推薦方式)
 ```typescript
 // 在 <script setup> 中
-const response = await useApi<any>('/your-feature/query', {
+const response = await useApi('/your-feature/query', {
   method: 'POST',
   body: { id: 'test' }
 });
 ```
-
----
-*本系統已完成 2026-05-29 優化工程，代碼全面轉向 TypeScript 與 Composition API，具有極高的維護性。*
