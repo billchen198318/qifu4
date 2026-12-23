@@ -38,6 +38,7 @@ import org.qifu.core.service.ISysMailHelperService;
 import org.qifu.util.SimpleUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,15 +97,15 @@ public class SysMailHelperServiceImpl extends BaseService<TbSysMailHelper, Strin
 	}	
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED,
+			readOnly = false, rollbackFor = Exception.class, timeout = 30)
 	public String findForMaxMailIdComplete(String mailId) throws ServiceException {
-		if (StringUtils.isBlank(mailId) || !SimpleUtils.isDate(mailId)) {
+		if (mailId == null || !mailId.matches("[0-9]{8}") || !SimpleUtils.isDate(mailId)) {
 			throw new ServiceException(BaseSystemMessage.parameterBlank());
 		}
-		String maxMailId = this.findForMaxMailId(mailId);
-		if (StringUtils.isBlank(maxMailId)) {
-			return mailId + "000000001";
-		}
-		int maxSeq = Integer.parseInt( maxMailId.substring(8, 17) ) + 1;
+		// The upsert locks this date's counter until the reservation commits.
+		tbSysMailHelperMapper.incrementMailSequence(mailId);
+		int maxSeq = tbSysMailHelperMapper.readMailSequence(mailId);
 		if (maxSeq > 999999999) {
 			throw new ServiceException(BaseSystemMessage.dataErrors() + " over max mail-id 999999999!");
 		}

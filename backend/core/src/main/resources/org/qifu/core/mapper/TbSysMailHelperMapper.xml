@@ -221,6 +221,17 @@
     where OID = #{oid,jdbcType=CHAR}
   </delete>  
   
+  <insert id="incrementMailSequence">
+    INSERT INTO <include refid="org.qifu.core.mapper.DB1Config.schema"/>tb_sys_mail_sequence
+      (MAIL_DATE, CURRENT_NO) VALUES (#{mailDate,jdbcType=CHAR}, 1)
+    ON DUPLICATE KEY UPDATE CURRENT_NO = CURRENT_NO + 1
+  </insert>
+
+  <select id="readMailSequence" resultType="int" useCache="false">
+    SELECT CURRENT_NO FROM <include refid="org.qifu.core.mapper.DB1Config.schema"/>tb_sys_mail_sequence
+    WHERE MAIL_DATE = #{mailDate,jdbcType=CHAR}
+  </select>
+
   <select id="findForMaxMailId" parameterType="java.util.HashMap" resultType="java.lang.String">
   	SELECT max(MAIL_ID) as MAIL_ID FROM <include refid="org.qifu.core.mapper.DB1Config.schema"/>tb_sys_mail_helper 
   	WHERE MAIL_ID LIKE #{mailId,jdbcType=VARCHAR} 

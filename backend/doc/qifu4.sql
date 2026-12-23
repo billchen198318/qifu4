@@ -1,9 +1,9 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19-12.2.2-MariaDB, for Win64 (AMD64)
+-- MariaDB dump 10.19-12.3.2-MariaDB, for Win64 (AMD64)
 --
 -- Host: localhost    Database: qifu4
 -- ------------------------------------------------------
--- Server version	12.2.2-MariaDB
+-- Server version	12.3.2-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -573,7 +573,7 @@ DROP TABLE IF EXISTS `tb_sys_login_log`;
 CREATE TABLE `tb_sys_login_log` (
   `OID` char(36) NOT NULL,
   `USER` varchar(24) NOT NULL,
-  `FAIL_FLAG` char(1) NOT NULL DEFAULT 'N',  
+  `FAIL_FLAG` char(1) NOT NULL DEFAULT 'N',
   `CUSERID` varchar(24) NOT NULL,
   `CDATE` datetime NOT NULL,
   `UUSERID` varchar(24) DEFAULT NULL,
@@ -634,6 +634,32 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `tb_sys_mail_helper` WRITE;
 /*!40000 ALTER TABLE `tb_sys_mail_helper` DISABLE KEYS */;
 /*!40000 ALTER TABLE `tb_sys_mail_helper` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
+-- Table structure for table `tb_sys_mail_sequence`
+--
+
+DROP TABLE IF EXISTS `tb_sys_mail_sequence`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tb_sys_mail_sequence` (
+  `MAIL_DATE` char(8) NOT NULL,
+  `CURRENT_NO` int(11) NOT NULL,
+  PRIMARY KEY (`MAIL_DATE`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `tb_sys_mail_sequence`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `tb_sys_mail_sequence` WRITE;
+/*!40000 ALTER TABLE `tb_sys_mail_sequence` DISABLE KEYS */;
+/*!40000 ALTER TABLE `tb_sys_mail_sequence` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
@@ -1045,4 +1071,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-06-08 11:47:44
+-- Dump completed on 2026-12-23 15:28:48

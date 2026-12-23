@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.qifu.base.mapper.IBaseMapper;
 import org.qifu.core.entity.TbSysMailHelper;
 
@@ -32,6 +33,10 @@ import org.qifu.core.entity.TbSysMailHelper;
 public interface TbSysMailHelperMapper extends IBaseMapper<TbSysMailHelper, String> {
 	
 	public String findForMaxMailId(Map<String, Object> paramMap);
+
+	int incrementMailSequence(@Param("mailDate") String mailDate);
+
+	int readMailSequence(@Param("mailDate") String mailDate);
 	
 	public List<TbSysMailHelper> findForJobList(Map<String, Object> paramMap);
 	
