@@ -244,11 +244,7 @@ export function getAxiosInstance() {
         case 401:
           const refreshTokeUrl = config.public.apiUrl + '/auth/refreshNewToken';
           if (url.indexOf('/auth/refreshNewToken') > -1) {
-            if (typeof window !== 'undefined') {
-              alert('請重新登入系統!');
-              window.location.href = '/login';
-            }
-            return error.response;
+            return Promise.reject(error);
           }
           
           if (!isExcluded && !error.__isRefreshed) {
